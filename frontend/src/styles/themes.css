@@ -1,0 +1,81 @@
+/* Light Theme (Default - Kintsugi Clean Aesthetics) */
+:root {
+  --bg-app: #f4f6fa;
+  --bg-surface: #ffffff;
+  --bg-surface-secondary: #f0f3f8;
+  --bg-surface-hover: #e8ecf4;
+  --bg-surface-active: #dfe5f0;
+  --bg-input: #ffffff;
+
+  --bg-sidebar: #fbfcfd;
+  --bg-sidebar-hover: #f0f3f8;
+  --bg-sidebar-active: #ffffff;
+  --sidebar-border: #e8ecf2;
+  --sidebar-text: #475467;
+  --sidebar-text-active: #101828;
+  --sidebar-pill-shadow: 0 2px 8px rgba(0, 0, 0, 0.06), 0 1px 2px rgba(0, 0, 0, 0.04);
+
+  --text-primary: #101828;
+  --text-main: #101828;
+  --text-secondary: #475467;
+  --text-muted: #667085;
+  --text-subtle: #98a2b3;
+  --text-inverse: #ffffff;
+
+  --border-color: #eaecf0;
+  --border-subtle: #f2f4f7;
+  --border-strong: #d0d5dd;
+  --border-focus: #3b82f6;
+
+  --shadow-xs: 0 1px 2px rgba(16, 24, 40, 0.05);
+  --shadow-sm: 0 1px 3px rgba(16, 24, 40, 0.1), 0 1px 2px rgba(16, 24, 40, 0.06);
+  --shadow-md: 0 4px 8px -2px rgba(16, 24, 40, 0.08), 0 2px 4px -2px rgba(16, 24, 40, 0.04);
+  --shadow-lg: 0 12px 16px -4px rgba(16, 24, 40, 0.08), 0 4px 6px -2px rgba(16, 24, 40, 0.03);
+  --shadow-xl: 0 20px 24px -4px rgba(16, 24, 40, 0.08), 0 8px 8px -4px rgba(16, 24, 40, 0.03);
+  --shadow-2xl: 0 24px 48px -12px rgba(16, 24, 40, 0.18);
+
+  --folder-bg: #ffffff;
+  --folder-tray-bg: #eaeff7;
+  --folder-active-gradient: linear-gradient(180deg, #5b96f7 0%, #3677f6 100%);
+  --folder-active-shadow: 0 16px 32px -4px rgba(54, 119, 246, 0.35);
+
+  --card-glass: rgba(255, 255, 255, 0.88);
+  --glass-border: rgba(234, 236, 240, 0.7);
+}
+
+/* Dark Theme */
+[data-theme='dark'] {
+  --bg-app: #090d16;
+  --bg-surface: #111827;
+  --bg-surface-secondary: #162032;
+  --bg-surface-hover: #1f293d;
+  --bg-surface-active: #28354d;
+  --bg-input: #131c2e;
+
+  --bg-sidebar: #060911;
+  --bg-sidebar-hover: #0f172a;
+  --bg-sidebar-active: #1e293b;
+  --sidebar-border: rgba(255, 255, 255, 0.06);
+
+  --text-primary: #f8fafc;
+  --text-main: #f8fafc;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --text-subtle: #64748b;
+  --text-inverse: #090d16;
+
+  --border-color: rgba(255, 255, 255, 0.08);
+  --border-subtle: rgba(255, 255, 255, 0.05);
+  --border-strong: rgba(255, 255, 255, 0.14);
+  --border-focus: var(--primary-400);
+
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.4), 0 1px 2px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 4px 8px -1px rgba(0, 0, 0, 0.5), 0 2px 4px -2px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 12px 20px -3px rgba(0, 0, 0, 0.6), 0 4px 6px -4px rgba(0, 0, 0, 0.4);
+  --shadow-xl: 0 20px 30px -5px rgba(0, 0, 0, 0.7);
+  --shadow-2xl: 0 30px 60px -12px rgba(0, 0, 0, 0.85);
+
+  --card-glass: rgba(17, 24, 39, 0.75);
+  --glass-border: rgba(255, 255, 255, 0.08);
+}

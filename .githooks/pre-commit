@@ -1,0 +1,16 @@
+#!/bin/sh
+# Pre-commit hook to prevent modification of protected safety and hook files
+
+PROTECTED_PATTERN="^(rules/always/safety\.md|hooks/|\.githooks/|\.cursor/hooks\.json|\.claude/settings\.json|\.git/|\.env)"
+
+CHANGED_FILES=$(git diff --cached --name-only)
+
+for FILE in $CHANGED_FILES; do
+  if echo "$FILE" | grep -Eq "$PROTECTED_PATTERN"; then
+    echo "ERROR: Direct modification of protected safety or hook file is blocked: $FILE"
+    echo "AI agents are restricted from modifying safety configurations."
+    exit 1
+  fi
+done
+
+exit 0

@@ -1,0 +1,4 @@
+{
+  "protected": true,
+  "description": "User-only configuration. AI agents must not modify this file."
+}
