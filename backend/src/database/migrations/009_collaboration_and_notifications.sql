@@ -1,9 +1,8 @@
 -- Migration 009: Collaboration (Comments soft-delete, Notifications, and Notification Preferences)
 
 -- 1. Enhance comments table for soft-delete and moderation
-ALTER TABLE comments
-  ADD COLUMN deleted_at TIMESTAMP NULL DEFAULT NULL AFTER content,
-  ADD COLUMN deleted_by_moderator BOOLEAN NOT NULL DEFAULT FALSE AFTER deleted_at;
+ALTER TABLE comments ADD COLUMN deleted_at TIMESTAMP NULL DEFAULT NULL AFTER content;
+ALTER TABLE comments ADD COLUMN deleted_by_moderator BOOLEAN NOT NULL DEFAULT FALSE AFTER deleted_at;
 
 -- 2. Create in-app notifications table
 CREATE TABLE IF NOT EXISTS notifications (

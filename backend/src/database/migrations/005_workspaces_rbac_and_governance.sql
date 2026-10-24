@@ -10,7 +10,7 @@ SET @exist := (SELECT COUNT(*) FROM information_schema.columns
                  AND table_name = 'workspace_members' 
                  AND column_name = 'role_weight');
 SET @sqlstmt := IF(@exist = 0, 
-  'ALTER TABLE workspace_members ADD COLUMN role_weight INT GENERATED ALWAYS AS (CASE WHEN role = \'Owner\' THEN 100 WHEN role = \'Admin\' THEN 50 WHEN role = \'Member\' THEN 10 ELSE 0 END) STORED',
+  'ALTER TABLE workspace_members ADD COLUMN role_weight INT GENERATED ALWAYS AS (CASE WHEN role = \'Owner\' THEN 100 WHEN role = \'Admin\' THEN 50 WHEN role = \'Member\' THEN 10 ELSE 0 END) VIRTUAL',
   'SELECT "Column role_weight already exists"'
 );
 PREPARE stmt FROM @sqlstmt;

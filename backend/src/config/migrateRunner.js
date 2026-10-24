@@ -45,17 +45,35 @@ async function autoRunMigrations() {
       const filePath = path.join(migrationsDir, file);
       const sqlContent = fs.readFileSync(filePath, 'utf8');
 
-      if (sqlContent.trim()) {
-        await connection.query(sqlContent);
+      const cleanSql = sqlContent
+        .replace(/\/\*[\s\S]*?\*\//g, '')
+        .split('\n')
+        .map((line) => (line.trim().startsWith('--') ? '' : line))
+        .join('\n');
+
+      const statements = cleanSql
+        .split(';')
+        .map((s) => s.trim())
+        .filter((s) => s.length > 0);
+
+      for (const stmt of statements) {
+        try {
+          await connection.query(stmt);
+        } catch (stmtErr) {
+          const isIgnorable =
+            stmtErr.code === 'ER_DUP_FIELDNAME' ||
+            stmtErr.code === 'ER_DUP_KEYNAME' ||
+            stmtErr.code === 'ER_TABLE_EXISTS_ERROR' ||
+            stmtErr.code === 'ER_FK_DUP_NAME' ||
+            [1060, 1061, 1050, 1826].includes(stmtErr.errno);
+
+          if (isIgnorable) continue;
+          throw stmtErr;
+        }
       }
 
       await connection.query(`INSERT INTO _migrations (name) VALUES (?)`, [file]);
       logger.info(`[AutoMigrate] Successfully applied: ${file}`);
-    }
-
-    const seedWorkspaceDemo = require('./seedWorkspaceDemo');
-    if (!appliedSet.has('seed_workspace_demo_22_users')) {
-      await seedWorkspaceDemo(connection, logger);
     }
   } catch (err) {
     logger.error('[AutoMigrate] Migration failed:', err);

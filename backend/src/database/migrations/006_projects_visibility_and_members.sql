@@ -19,9 +19,7 @@ CREATE TABLE IF NOT EXISTS project_members (
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- 3. Add workspace_id and is_default columns to project_statuses
-ALTER TABLE project_statuses
-  ADD COLUMN workspace_id BIGINT UNSIGNED NOT NULL AFTER id,
-  ADD COLUMN is_default BOOLEAN NOT NULL DEFAULT FALSE AFTER is_completed_status,
-  ADD CONSTRAINT fk_project_statuses_workspace
-    FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE,
-  ADD INDEX idx_project_statuses_workspace (workspace_id);
+ALTER TABLE project_statuses ADD COLUMN workspace_id BIGINT UNSIGNED NOT NULL AFTER id;
+ALTER TABLE project_statuses ADD COLUMN is_default BOOLEAN NOT NULL DEFAULT FALSE AFTER is_completed_status;
+ALTER TABLE project_statuses ADD INDEX idx_project_statuses_workspace (workspace_id);
+ALTER TABLE project_statuses ADD CONSTRAINT fk_project_statuses_workspace FOREIGN KEY (workspace_id) REFERENCES workspaces(id) ON DELETE CASCADE;

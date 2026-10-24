@@ -88,25 +88,51 @@ const LABELS_DATA = [
 async function seed() {
   console.log('🚀 Starting TaskFlow Demo Workspace Seeding...\n');
 
-  // 1. Locate Raviarya workspace or primary workspace
+  // Hash default password
+  const salt = await bcrypt.genSalt(10);
+  const passwordHash = await bcrypt.hash('Password123!', salt);
+
+  // 1. Locate existing workspace or create a demo workspace
   let [workspaces] = await pool.query(`SELECT id, name, owner_id FROM workspaces WHERE name LIKE '%Raviarya%' LIMIT 1`);
   if (!workspaces || workspaces.length === 0) {
     [workspaces] = await pool.query(`SELECT id, name, owner_id FROM workspaces ORDER BY id ASC LIMIT 1`);
   }
 
+  let workspaceId;
+  let ownerId;
+
   if (!workspaces || workspaces.length === 0) {
-    console.error('❌ No workspace found. Please register or create a workspace first.');
-    process.exit(1);
+    console.log('⚡ Empty database detected. Creating Demo Owner and Workspace...');
+    const ownerData = PEOPLE_DATA[0]; // Alex Johnson
+    const [existingOwner] = await pool.query(`SELECT id FROM users WHERE email = ? LIMIT 1`, [ownerData.email]);
+    if (existingOwner.length > 0) {
+      ownerId = existingOwner[0].id;
+    } else {
+      const [ownerRes] = await pool.query(
+        `INSERT INTO users (email, password_hash, full_name, avatar_url, timezone) VALUES (?, ?, ?, ?, 'UTC')`,
+        [ownerData.email, passwordHash, ownerData.name, ownerData.avatar]
+      );
+      ownerId = ownerRes.insertId;
+    }
+
+    const [wsRes] = await pool.query(
+      `INSERT INTO workspaces (name, slug, owner_id, invite_code) VALUES (?, ?, ?, ?)`,
+      ['Acme Corp', 'acme-corp', ownerId, 'acme-demo-invite-1234']
+    );
+    workspaceId = wsRes.insertId;
+
+    await pool.query(
+      `INSERT INTO workspace_members (workspace_id, user_id, role) VALUES (?, ?, 'Owner') ON DUPLICATE KEY UPDATE role = 'Owner'`,
+      [workspaceId, ownerId]
+    );
+
+    console.log(`✅ Created Demo Workspace: "Acme Corp" (ID: ${workspaceId}, Owner: ${ownerData.email})`);
+  } else {
+    const workspace = workspaces[0];
+    workspaceId = workspace.id;
+    ownerId = workspace.owner_id;
+    console.log(`✅ Using Workspace: "${workspace.name}" (ID: ${workspaceId}, Owner ID: ${ownerId})`);
   }
-
-  const workspace = workspaces[0];
-  const workspaceId = workspace.id;
-  const ownerId = workspace.owner_id;
-  console.log(`✅ Using Workspace: "${workspace.name}" (ID: ${workspaceId}, Owner ID: ${ownerId})`);
-
-  // 2. Hash default password
-  const salt = await bcrypt.genSalt(10);
-  const passwordHash = await bcrypt.hash('Password123!', salt);
 
   // 3. Insert or Update 22 Users & link to Workspace
   const seededUsers = [];
