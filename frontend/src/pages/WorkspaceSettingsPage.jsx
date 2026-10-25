@@ -29,10 +29,10 @@ export default function WorkspaceSettingsPage() {
   const [isRenaming, setIsRenaming] = useState(false);
 
   // Load workspace details & members
-  const loadWorkspaceData = useCallback(async () => {
+  const loadWorkspaceData = useCallback(async (silent = false) => {
     if (!currentWorkspace) return;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
       const data = await workspaceApi.getWorkspaceDetails(currentWorkspace.id);
       setDetails(data.workspace);
@@ -44,9 +44,9 @@ export default function WorkspaceSettingsPage() {
         setInvites(invList || []);
       }
     } catch (err) {
-      setError(err?.message || err?.error?.message || 'Failed to load workspace settings.');
+      if (!silent) setError(err?.message || err?.error?.message || 'Failed to load workspace settings.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [currentWorkspace, isOwner, isAdmin]);
 
@@ -63,6 +63,16 @@ export default function WorkspaceSettingsPage() {
 
   useEffect(() => {
     loadWorkspaceData();
+
+    // Auto-sync: automatically update members and invites on window focus or every 10 seconds
+    const handleFocus = () => loadWorkspaceData(true);
+    window.addEventListener('focus', handleFocus);
+    const interval = setInterval(() => loadWorkspaceData(true), 10000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(interval);
+    };
   }, [loadWorkspaceData]);
 
   useEffect(() => {

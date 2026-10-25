@@ -57,6 +57,7 @@ export const AuthProvider = ({ children }) => {
       localStorage.removeItem('taskflow_user');
       localStorage.removeItem('taskflow_access_token');
       localStorage.removeItem('taskflow_refresh_token');
+      localStorage.removeItem('taskflow_current_workspace_id');
     }
   };
 

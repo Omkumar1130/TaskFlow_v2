@@ -23,7 +23,9 @@ export default function OAuthCallbackPage() {
       try {
         const user = JSON.parse(decodeURIComponent(userJson));
         login(user, token, refresh);
-        navigate('/', { replace: true });
+        const savedRedirect = localStorage.getItem('taskflow_auth_redirect') || '/';
+        localStorage.removeItem('taskflow_auth_redirect');
+        navigate(savedRedirect, { replace: true });
       } catch (err) {
         console.error('Failed to parse OAuth user payload:', err);
         setError('Failed to process login authentication data.');

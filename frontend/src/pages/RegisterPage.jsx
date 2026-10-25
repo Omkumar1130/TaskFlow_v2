@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button/Button';
 import OAuthButtons from '../features/auth/components/OAuthButtons';
 import { useAuth } from '../features/auth/context/AuthContext';
@@ -7,6 +7,9 @@ import axiosClient from '../api/axiosClient';
 import { API_ENDPOINTS } from '../api/endpoints';
 
 export default function RegisterPage() {
+  const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get('redirect') || '/';
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -24,7 +27,7 @@ export default function RegisterPage() {
       const res = await axiosClient.post(API_ENDPOINTS.AUTH.REGISTER, { full_name: fullName, email, password });
       const { user, accessToken, refreshToken } = res.data;
       login(user, accessToken, refreshToken);
-      navigate('/');
+      navigate(redirectUrl);
     } catch (err) {
       let msg = err?.message || 'Registration failed.';
       if (err?.errors && Array.isArray(err.errors) && err.errors.length > 0) {
@@ -87,7 +90,7 @@ export default function RegisterPage() {
         )}
 
         {/* OAuth 1-Click Buttons */}
-        <OAuthButtons actionText="Sign up with" />
+        <OAuthButtons actionText="Sign up with" redirect={redirectUrl} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', margin: 'var(--space-6) 0' }}>
           <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(0, 0, 0, 0.1)' }} />

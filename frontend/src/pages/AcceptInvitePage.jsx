@@ -36,18 +36,31 @@ export default function AcceptInvitePage() {
     try {
       setAccepting(true);
       setError('');
-      await workspaceApi.acceptInvite(token);
+      const res = await workspaceApi.acceptInvite(token);
+      
+      // Crucial: Automatically switch user's active workspace to the newly joined workspace!
+      const joinedWorkspaceId = res?.data?.workspace_id || res?.workspace_id || invite?.workspace_id;
+      if (joinedWorkspaceId) {
+        localStorage.setItem('taskflow_current_workspace_id', String(joinedWorkspaceId));
+      }
+
       await refreshWorkspaces();
       setSuccess(true);
       setTimeout(() => {
         navigate('/');
-      }, 1500);
+      }, 1200);
     } catch (err) {
       setError(err?.message || err?.error?.message || 'Failed to accept invitation.');
     } finally {
       setAccepting(false);
     }
   };
+
+  // Check if invite was intended for a different email
+  const isEmailMismatch = Boolean(
+    user && invite?.email &&
+    user.email.toLowerCase().replace(/\./g, '') !== invite.email.toLowerCase().replace(/\./g, '')
+  );
 
   return (
     <div
@@ -121,7 +134,7 @@ export default function AcceptInvitePage() {
               🎉 Welcome to the Team!
             </h2>
             <p style={{ fontSize: '0.9rem', color: 'var(--text-muted, #64748b)' }}>
-              You have joined <strong>{invite?.workspace_name}</strong>. Redirecting you to your dashboard...
+              You have joined <strong>{invite?.workspace_name}</strong>. Opening your team dashboard...
             </p>
           </div>
         ) : (
@@ -136,9 +149,20 @@ export default function AcceptInvitePage() {
 
             {user ? (
               <div>
-                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted, #64748b)', marginBottom: '20px' }}>
+                <p style={{ fontSize: '0.85rem', color: 'var(--text-muted, #64748b)', marginBottom: '16px' }}>
                   Logged in as <strong>{user.full_name || user.email}</strong>
                 </p>
+
+                {isEmailMismatch && (
+                  <div style={{ padding: '12px', borderRadius: '8px', backgroundColor: '#fef2f2', border: '1px solid #fecaca', color: '#991b1b', fontSize: '0.82rem', marginBottom: '16px', textAlign: 'left' }}>
+                    ⚠️ This invite was sent to <strong>{invite.email}</strong>, but you are logged in as <strong>{user.email}</strong>.
+                    <div style={{ marginTop: '8px', textAlign: 'right' }}>
+                      <Link to={`/login?redirect=${encodeURIComponent(`/invite/${token}`)}`} style={{ color: '#dc2626', fontWeight: 600, textDecoration: 'underline' }}>
+                        Switch Account →
+                      </Link>
+                    </div>
+                  </div>
+                )}
 
                 <button
                   onClick={handleAccept}
@@ -167,7 +191,7 @@ export default function AcceptInvitePage() {
 
                 <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
                   <Link
-                    to="/login"
+                    to={`/login?redirect=${encodeURIComponent(`/invite/${token}`)}`}
                     style={{
                       display: 'block',
                       padding: '11px',
@@ -179,10 +203,10 @@ export default function AcceptInvitePage() {
                       fontSize: '0.9rem',
                     }}
                   >
-                    Log In
+                    Log In to Accept
                   </Link>
                   <Link
-                    to="/register"
+                    to={`/register?redirect=${encodeURIComponent(`/invite/${token}`)}`}
                     style={{
                       display: 'block',
                       padding: '11px',

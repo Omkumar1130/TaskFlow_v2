@@ -8,7 +8,7 @@ const AuditLogRepository = require('./auditLog.repository');
 const UserRepository = require('../users/user.repository');
 const HierarchyPolicy = require('../../policies/hierarchy.policy');
 const { hasPermission, ROLES } = require('../../policies/permissions');
-const { areEmailsEqual } = require('../../utils/emailHelper');
+const { areEmailsEqual, normalizeEmail } = require('../../utils/emailHelper');
 const env = require('../../config/env');
 const BrevoProvider = require('../../providers/mail/brevo.provider');
 const logger = require('../../utils/logger');
@@ -272,7 +272,7 @@ class WorkspaceService {
     // Law 2: Only grant downward
     HierarchyPolicy.assertCanGrantRole(actor, role);
 
-    const normalizedEmail = email ? email.toLowerCase().trim() : null;
+    const normalizedEmail = email ? normalizeEmail(email) : null;
 
     // Generate random 32-byte hex token and hash it
     const rawToken = crypto.randomBytes(32).toString('hex');

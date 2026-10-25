@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import Button from '../components/ui/Button/Button';
 import OAuthButtons from '../features/auth/components/OAuthButtons';
 import { useAuth } from '../features/auth/context/AuthContext';
@@ -7,6 +7,9 @@ import axiosClient from '../api/axiosClient';
 import { API_ENDPOINTS } from '../api/endpoints';
 
 export default function LoginPage() {
+  const [searchParams] = useSearchParams();
+  const redirectUrl = searchParams.get('redirect') || '/';
+
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [loading, setLoading] = useState(false);
@@ -23,7 +26,7 @@ export default function LoginPage() {
       const res = await axiosClient.post(API_ENDPOINTS.AUTH.LOGIN, { email, password });
       const { user, accessToken, refreshToken } = res.data;
       login(user, accessToken, refreshToken);
-      navigate('/');
+      navigate(redirectUrl);
     } catch (err) {
       let msg = 'Failed to connect to server. Please check your network or try again in a moment.';
       if (err?.response?.data?.message) {
@@ -91,7 +94,7 @@ export default function LoginPage() {
         )}
 
         {/* OAuth 1-Click Buttons */}
-        <OAuthButtons actionText="Continue with" />
+        <OAuthButtons actionText="Continue with" redirect={redirectUrl} />
 
         <div style={{ display: 'flex', alignItems: 'center', gap: 'var(--space-3)', margin: 'var(--space-6) 0' }}>
           <div style={{ flex: 1, height: '1px', backgroundColor: 'rgba(0, 0, 0, 0.1)' }} />

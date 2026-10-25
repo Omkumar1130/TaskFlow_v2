@@ -7,6 +7,7 @@ const AppError = require('../../utils/AppError');
 const UserRepository = require('../users/user.repository');
 const TokenRepository = require('./token.repository');
 const BrevoProvider = require('../../providers/mail/brevo.provider');
+const { normalizeEmail } = require('../../utils/emailHelper');
 const logger = require('../../utils/logger');
 
 class AuthService {
@@ -44,15 +45,27 @@ class AuthService {
   }
 
   /**
-   * Registers a new user
+   * Registers a new user (with automatic link if account was created via OAuth)
    */
   static async register({ email, password, fullName, timezone = 'UTC' }, deviceInfo = null) {
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = normalizeEmail(email);
 
     // Check if user exists
     const existing = await UserRepository.findByEmail(normalizedEmail);
     if (existing) {
-      throw new AppError('An account with this email already exists.', 409);
+      // If user signed up via Google/GitHub previously and has no password, seamlessly link password
+      if (!existing.password_hash) {
+        logger.info(`🔗 [OAuth Account Link] User ${normalizedEmail} adding password to OAuth account`);
+        const passwordHash = await bcrypt.hash(password, 12);
+        await UserRepository.updatePassword(existing.id, passwordHash);
+        const updatedUser = await UserRepository.findById(existing.id);
+        const tokens = await this.generateTokens(updatedUser, deviceInfo);
+        return {
+          user: updatedUser,
+          ...tokens,
+        };
+      }
+      throw new AppError('An account with this email already exists. Please sign in or use Forgot Password.', 409);
     }
 
     // Hash password with bcrypt salt rounds = 12
@@ -81,7 +94,7 @@ class AuthService {
    * Authenticates user via email and password
    */
   static async login({ email, password, deviceInfo = null }) {
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = normalizeEmail(email);
 
     const userWithPassword = await UserRepository.findByEmail(normalizedEmail);
     if (!userWithPassword || !userWithPassword.password_hash) {
@@ -176,7 +189,7 @@ class AuthService {
    * Handles OAuth login and registration
    */
   static async handleOAuthUser({ email, fullName, avatarUrl }, deviceInfo = null) {
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = normalizeEmail(email);
 
     let user = await UserRepository.findByEmail(normalizedEmail);
 
@@ -215,7 +228,7 @@ class AuthService {
    * Generates secure 6-digit OTP, saves SHA-256 hash to DB, sends real email
    */
   static async forgotPassword(email) {
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = normalizeEmail(email);
     logger.info(`🔍 Checking database for user: "${normalizedEmail}"`);
     const user = await UserRepository.findByEmail(normalizedEmail);
 
@@ -254,7 +267,7 @@ class AuthService {
    * Resets password using 6-digit OTP code
    */
   static async resetPasswordWithOtp(email, otp, newPassword) {
-    const normalizedEmail = email.toLowerCase().trim();
+    const normalizedEmail = normalizeEmail(email);
     const user = await UserRepository.findByEmail(normalizedEmail);
 
     if (!user) {

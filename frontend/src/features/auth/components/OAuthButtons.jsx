@@ -1,14 +1,16 @@
 import React from 'react';
 import Button from '../../../components/ui/Button/Button';
 
-export default function OAuthButtons({ actionText = 'Continue with' }) {
+export default function OAuthButtons({ actionText = 'Continue with', redirect = null }) {
   const baseUrl = (import.meta.env.VITE_API_BASE_URL || import.meta.env.VITE_API_URL || 'http://localhost:5000').replace(/\/+$/, '');
 
   const handleGoogleAuth = () => {
+    if (redirect) localStorage.setItem('taskflow_auth_redirect', redirect);
     window.location.href = `${baseUrl}/api/v1/auth/google`;
   };
 
   const handleGitHubAuth = () => {
+    if (redirect) localStorage.setItem('taskflow_auth_redirect', redirect);
     window.location.href = `${baseUrl}/api/v1/auth/github`;
   };
 

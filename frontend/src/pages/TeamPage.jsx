@@ -24,22 +24,32 @@ export default function TeamPage() {
   const [updatingMemberId, setUpdatingMemberId] = useState(null);
 
   // Fetch members with live stats
-  const fetchMembers = useCallback(async () => {
+  const fetchMembers = useCallback(async (silent = false) => {
     if (!currentWorkspace?.id) return;
     try {
-      setLoading(true);
+      if (!silent) setLoading(true);
       setError('');
       const data = await workspaceApi.getWorkspaceMembers(currentWorkspace.id);
       setMembers(data || []);
     } catch (err) {
-      setError(err?.message || err?.error?.message || 'Failed to load team members.');
+      if (!silent) setError(err?.message || err?.error?.message || 'Failed to load team members.');
     } finally {
-      setLoading(false);
+      if (!silent) setLoading(false);
     }
   }, [currentWorkspace?.id]);
 
   useEffect(() => {
     fetchMembers();
+
+    // Auto-sync: automatically update when returning to tab or every 10 seconds
+    const handleFocus = () => fetchMembers(true);
+    window.addEventListener('focus', handleFocus);
+    const interval = setInterval(() => fetchMembers(true), 10000);
+
+    return () => {
+      window.removeEventListener('focus', handleFocus);
+      clearInterval(interval);
+    };
   }, [fetchMembers]);
 
   const showNotification = (msg) => {
