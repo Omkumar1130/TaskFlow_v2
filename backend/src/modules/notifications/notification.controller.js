@@ -1,5 +1,5 @@
 const NotificationService = require('./notification.service');
-const { apiResponse } = require('../../utils/apiResponse');
+const { successResponse } = require('../../utils/apiResponse');
 
 class NotificationController {
   async getNotifications(req, res, next) {
@@ -10,7 +10,7 @@ class NotificationController {
         offset,
         unreadOnly: unread === 'true' || unread === '1',
       });
-      return apiResponse.success(res, 200, notifications);
+      return successResponse(res, notifications);
     } catch (err) {
       next(err);
     }
@@ -19,7 +19,7 @@ class NotificationController {
   async getUnreadCount(req, res, next) {
     try {
       const count = await NotificationService.getUnreadCount(req.user.id);
-      return apiResponse.success(res, 200, { unreadCount: count });
+      return successResponse(res, { unreadCount: count });
     } catch (err) {
       next(err);
     }
@@ -29,7 +29,7 @@ class NotificationController {
     try {
       const { id } = req.params;
       const notification = await NotificationService.markAsRead(id, req.user.id);
-      return apiResponse.success(res, 200, notification);
+      return successResponse(res, notification);
     } catch (err) {
       next(err);
     }
@@ -38,7 +38,7 @@ class NotificationController {
   async markAllAsRead(req, res, next) {
     try {
       const updatedCount = await NotificationService.markAllAsRead(req.user.id);
-      return apiResponse.success(res, 200, { updatedCount });
+      return successResponse(res, { updatedCount });
     } catch (err) {
       next(err);
     }
@@ -47,7 +47,7 @@ class NotificationController {
   async getPreferences(req, res, next) {
     try {
       const prefs = await NotificationService.getPreferences(req.user.id);
-      return apiResponse.success(res, 200, prefs);
+      return successResponse(res, prefs);
     } catch (err) {
       next(err);
     }
@@ -56,7 +56,7 @@ class NotificationController {
   async updatePreferences(req, res, next) {
     try {
       const prefs = await NotificationService.updatePreferences(req.user.id, req.body);
-      return apiResponse.success(res, 200, prefs);
+      return successResponse(res, prefs);
     } catch (err) {
       next(err);
     }
