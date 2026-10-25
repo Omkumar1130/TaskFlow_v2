@@ -30,7 +30,7 @@
 - [x] Email/password registration and login (bcrypt salt rounds = 12, input validation)
 - [x] OAuth (Google + GitHub) with auto-registration and account selection prompt
 - [x] JWT access tokens (15m) + refresh tokens (7d) with token rotation & DB revocation
-- [x] Password reset via email with real Gmail SMTP, 6-digit cryptographic OTP, 2-minute cooldown timer, and Gmail dot-insensitivity
+- [x] Password reset via email with Brevo REST HTTP API (HTTPS port 443 - zero SMTP port issues on Render), 6-digit cryptographic OTP, 2-minute cooldown timer, and Gmail dot-insensitivity
 - [x] Profile settings (name, avatar, timezone)
 - [x] Session management + single device & logout all devices endpoints
 - [x] Frosted glassmorphic auth screens with dynamic ambient background animation restricted strictly to auth pages

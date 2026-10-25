@@ -10,7 +10,7 @@ const HierarchyPolicy = require('../../policies/hierarchy.policy');
 const { hasPermission, ROLES } = require('../../policies/permissions');
 const { areEmailsEqual } = require('../../utils/emailHelper');
 const env = require('../../config/env');
-const SmtpProvider = require('../../providers/mail/smtp.provider');
+const BrevoProvider = require('../../providers/mail/brevo.provider');
 const logger = require('../../utils/logger');
 const pool = require('../../config/db');
 
@@ -307,7 +307,7 @@ class WorkspaceService {
         const inviter = await UserRepository.findById(actor.id);
         const inviteUrl = `${env.CLIENT_URL}/invite/${rawToken}`;
 
-        await SmtpProvider.sendInviteEmail({
+        await BrevoProvider.sendInviteEmail({
           toEmail: normalizedEmail,
           workspaceName: workspace?.name || 'Workspace',
           inviterName: inviter?.full_name || 'A teammate',

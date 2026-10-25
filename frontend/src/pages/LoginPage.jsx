@@ -25,9 +25,13 @@ export default function LoginPage() {
       login(user, accessToken, refreshToken);
       navigate('/');
     } catch (err) {
-      let msg = err?.message || 'Invalid email or password. If you haven\'t created an account yet, please sign up first.';
-      if (err?.errors && Array.isArray(err.errors) && err.errors.length > 0) {
-        msg = err.errors.map((e) => e.message).join(' | ');
+      let msg = 'Failed to connect to server. Please check your network or try again in a moment.';
+      if (err?.response?.data?.message) {
+        msg = err.response.data.message;
+      } else if (err?.response?.data?.error?.message) {
+        msg = err.response.data.error.message;
+      } else if (err?.message) {
+        msg = err.message;
       }
       setError(msg);
     } finally {

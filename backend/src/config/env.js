@@ -48,6 +48,12 @@ const env = {
     },
   },
 
+  BREVO: {
+    API_KEY: process.env.BREVO_API_KEY || '',
+    SENDER_EMAIL: process.env.BREVO_SENDER_EMAIL || process.env.SMTP_USER || 'support@taskflow.com',
+    SENDER_NAME: process.env.BREVO_SENDER_NAME || 'TaskFlow',
+  },
+
   SMTP: {
     HOST: process.env.SMTP_HOST || 'smtp.gmail.com',
     PORT: parseInt(process.env.SMTP_PORT, 10) || 587,

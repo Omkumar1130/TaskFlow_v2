@@ -6,8 +6,7 @@ const env = require('../../config/env');
 const AppError = require('../../utils/AppError');
 const UserRepository = require('../users/user.repository');
 const TokenRepository = require('./token.repository');
-const MailProvider = require('../../providers/mail/mail.provider');
-const SmtpProvider = require('../../providers/mail/smtp.provider');
+const BrevoProvider = require('../../providers/mail/brevo.provider');
 const logger = require('../../utils/logger');
 
 class AuthService {
@@ -243,8 +242,8 @@ class AuthService {
     `;
     await pool.execute(sql, [user.id, tokenHash, expiresAt]);
 
-    // 4. Send real email via Gmail SMTP (or terminal fallback if credentials missing)
-    await SmtpProvider.sendOtpEmail(user.email, otp);
+    // 4. Send real email via Brevo HTTP API (or terminal fallback if credentials missing)
+    await BrevoProvider.sendOtpEmail(user.email, otp);
 
     return {
       message: 'A 6-digit verification code has been sent to your email inbox.',

@@ -54,9 +54,13 @@ export default function ForgotPasswordPage() {
       setStep('otp');
       setResendCooldown(120); // 2-minute cooldown
     } catch (err) {
-      let msg = err?.message || 'Failed to send verification code. Please check your email.';
-      if (err?.errors && Array.isArray(err.errors) && err.errors.length > 0) {
-        msg = err.errors.map((e) => e.message).join(' | ');
+      let msg = 'Failed to connect to server. Please try again in a moment.';
+      if (err?.response?.data?.message) {
+        msg = err.response.data.message;
+      } else if (err?.response?.data?.error?.message) {
+        msg = err.response.data.error.message;
+      } else if (err?.message) {
+        msg = err.message;
       }
       setError(msg);
     } finally {
